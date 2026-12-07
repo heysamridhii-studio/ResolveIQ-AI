@@ -1,0 +1,12 @@
+CREATE TABLE IF NOT EXISTS departments(id INTEGER PRIMARY KEY, name TEXT UNIQUE);
+CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, name TEXT, email TEXT UNIQUE, pw TEXT, role TEXT DEFAULT 'customer', department_id INT, active INT DEFAULT 1, last_notif INT DEFAULT 0, is_demo INT DEFAULT 0, created TEXT);
+CREATE TABLE IF NOT EXISTS tickets(id INTEGER PRIMARY KEY, subject TEXT, description TEXT, customer_id INT, priority TEXT, status TEXT DEFAULT 'Open', category TEXT, sentiment TEXT, ai_summary TEXT, department_id INT, assignee_id INT, created TEXT, updated TEXT, first_response_at TEXT, resolved_at TEXT, respond_by TEXT, due_at TEXT, is_demo INT DEFAULT 0);
+CREATE TABLE IF NOT EXISTS comments(id INTEGER PRIMARY KEY, ticket_id INT, user_id INT, body TEXT, internal INT DEFAULT 0, created TEXT);
+CREATE TABLE IF NOT EXISTS history(id INTEGER PRIMARY KEY, ticket_id INT, user_id INT, action TEXT, detail TEXT, created TEXT);
+CREATE TABLE IF NOT EXISTS kb_docs(id INTEGER PRIMARY KEY, title TEXT, category TEXT, kind TEXT, content TEXT, filename TEXT, uploaded_by INT, created TEXT, is_demo INT DEFAULT 0);
+CREATE TABLE IF NOT EXISTS kb_chunks(id INTEGER PRIMARY KEY, doc_id INT, text TEXT);
+CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, user_id INT, action TEXT, detail TEXT, created TEXT);
+CREATE TABLE IF NOT EXISTS notifications(id INTEGER PRIMARY KEY, text TEXT, ticket_id INT, kind TEXT, created TEXT);
+CREATE TABLE IF NOT EXISTS copilot_chats(id INTEGER PRIMARY KEY, user_id INT, role TEXT, content TEXT, sources TEXT, created TEXT);
+CREATE TABLE IF NOT EXISTS resets(token TEXT PRIMARY KEY, user_id INT, exp REAL);
+CREATE INDEX IF NOT EXISTS ix_t ON tickets(status, assignee_id, customer_id);

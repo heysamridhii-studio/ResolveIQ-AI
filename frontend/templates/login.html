@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ResolveIQ AI — Sign in</title><link rel="stylesheet" href="/static/style.css?v={{ v }}"></head><body>
+<div class="auth"><div class="pn"><div class="logo">🛡️ ResolveIQ <b>AI</b></div><div class="pw">powered by IBM watsonx.ai</div>
+<h2 id="h" style="margin:8px 0 2px">Welcome back</h2><div class="pw" id="sub">Every customer query deserves an intelligent resolution.</div>
+<div class="tg"><button class="on" id="tl">Sign in</button><button id="tr">Create account</button></div>
+<form id="f"><div class="m-reg"><label>Full name</label><input name="name"></div><div class="m-em"><label>Email</label><input name="email" type="email"></div>
+<div class="m-pw"><label>Password</label><input name="password" type="password"></div><div class="m-cf"><label>Confirm password</label><input name="confirm" type="password"></div>
+<div class="m-lg" style="justify-content:space-between;margin-top:10px;font-size:.82rem"><label style="margin:0"><input type="checkbox" name="remember" style="width:auto"> Remember me</label><a href="#" id="fg" style="color:#a78bfa">Forgot password?</a></div>
+<div id="e" class="pw" style="color:#fca5a5;min-height:1.3em;margin-top:8px"></div><button class="btn" id="go" style="width:100%">Sign in</button></form>
+<p class="pw" style="margin-top:14px">New accounts are Customer accounts. Staff roles are assigned by an administrator.</p></div></div>
+<script>
+const $=i=>document.getElementById(i),M={login:['m-em','m-pw','m-lg'],register:['m-reg','m-em','m-pw','m-cf'],forgot:['m-em'],reset:['m-pw','m-cf']};
+const T={login:['Welcome back','Sign in','/api/login'],register:['Create your account','Create account','/api/register'],forgot:['Forgot password?','Send reset link','/api/forgot'],reset:['Set a new password','Reset password','/api/reset']};
+let mode='login';const tok=new URLSearchParams(location.search).get('token');
+function show(m){mode=m;['m-reg','m-em','m-pw','m-cf','m-lg'].forEach(c=>document.querySelectorAll('.'+c).forEach(e=>e.style.display=M[m].includes(c)?(c=='m-lg'?'flex':'block'):'none'));$('h').textContent=T[m][0];$('go').textContent=T[m][1];$('tl').className=m=='login'?'on':'';$('tr').className=m=='register'?'on':'';$('e').textContent=''}
+$('tl').onclick=()=>show('login');$('tr').onclick=()=>show('register');$('fg').onclick=e=>{e.preventDefault();show('forgot')};
+$('f').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData($('f')));d.remember=!!$('f').remember.checked;if(mode=='reset')d.token=tok;
+const r=await fetch(T[mode][2],{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});const j=await r.json();
+if(!r.ok)return $('e').textContent=j.error||'Something went wrong';
+if(mode=='forgot'){$('e').style.color='#86efac';$('e').textContent='If that email exists, a reset link was sent (no SMTP set? it is printed in the server terminal).'}else if(mode=='reset')location='/login';else location='/'};
+show(location.pathname=='/reset'?'reset':'login');
+</script></body></html>
